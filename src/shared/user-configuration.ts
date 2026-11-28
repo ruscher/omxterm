@@ -6,6 +6,7 @@ import {
 } from "./i18n";
 import type { TerminalKeybinds } from "./terminal-keybinds";
 import type { WindowsShellProfiles } from "./windows-shell-profiles";
+import { isMonitorSettings, type MonitorSettings } from "./system-monitor";
 
 export const MIN_TERMINAL_FONT_SIZE = 8;
 export const MAX_TERMINAL_FONT_SIZE = 72;
@@ -65,6 +66,8 @@ export interface TerminalRendererConfiguration {
   readonly autoHideTitleBar?: boolean;
   // Hovering a file name shows no preview card; absent means previews on.
   readonly filePreview?: false;
+  // The status bar and Monitor panel; absent means the defaults.
+  readonly monitor?: MonitorSettings;
   readonly terminalTheme: TerminalTheme;
   readonly userFileErrors: readonly string[];
 }
@@ -93,6 +96,7 @@ export interface UserConfiguration {
   readonly showTabBar: boolean;
   readonly cornerRadius: number;
   readonly autoHideTitleBar: boolean;
+  readonly monitor: MonitorSettings;
   readonly terminalTheme: TerminalTheme;
   readonly keybinds: TerminalKeybinds;
 }
@@ -120,6 +124,7 @@ export function isTerminalRendererConfiguration(
         "cornerRadius",
         "autoHideTitleBar",
         "filePreview",
+        "monitor",
         "terminalTheme",
         "userFileErrors",
       ].includes(key),
@@ -156,6 +161,7 @@ function isLineHeight(value: unknown): boolean {
   );
 }
 
+// Window frame options and the optional sections that follow them.
 function isWindowFrame(value: Record<string, unknown>): boolean {
   return (
     (value.cornerRadius === undefined ||
@@ -164,7 +170,8 @@ function isWindowFrame(value: Record<string, unknown>): boolean {
         (value.cornerRadius as number) <= MAX_WINDOW_CORNER_RADIUS)) &&
     (value.autoHideTitleBar === undefined ||
       typeof value.autoHideTitleBar === "boolean") &&
-    (value.filePreview === undefined || value.filePreview === false)
+    (value.filePreview === undefined || value.filePreview === false) &&
+    (value.monitor === undefined || isMonitorSettings(value.monitor))
   );
 }
 

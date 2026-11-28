@@ -174,35 +174,38 @@ See the [Linux desktop guide](linux-desktop.md) for compositor-specific setup:
 
 Every field except `version` is optional and falls back to its default when omitted. At startup OMXTerm adds the settings a valid `config.json` does not list yet, with their current values, so the file always shows every option; values you wrote are kept as written. Only `font.family` (absent means the bundled font) and `windowsShell` (Windows) stay out until you set them:
 
-| Preference                | Accepted value                          | Default                         |
-| ------------------------- | --------------------------------------- | ------------------------------- |
-| `version`                 | `1`                                     | required                        |
-| `confirmClose`            | boolean                                 | `true`                          |
-| `logLevel`                | `"error"`, `"info"`, or `"debug"`       | `"info"`                        |
-| `language`                | `"system"`, `"en-US"` or `"pt-BR"`      | `"system"`                      |
-| `windowsShell`            | non-empty absolute executable path      | Windows PowerShell, then CMD    |
-| `windowsProfiles`         | saved Windows shell profile collection  | absent                          |
-| `windowsShellIntegration` | boolean                                 | `true`                          |
-| `font.family`             | exact installed system font-family name | bundled FiraCode Nerd Font Mono |
-| `font.size`               | integer `8` – `72` (CSS px)             | `16`                            |
-| `font.lineHeight`         | number `1.0` – `2.0`                    | `1.0`                           |
-| `font.ligatures`          | boolean                                 | `true`                          |
-| `terminal.padding.top`    | integer `0` – `128` (CSS px)            | `6`                             |
-| `terminal.padding.right`  | integer `0` – `128` (CSS px)            | `12`                            |
-| `terminal.padding.bottom` | integer `0` – `128` (CSS px)            | `8`                             |
-| `terminal.padding.left`   | integer `0` – `128` (CSS px)            | `12`                            |
-| `terminal.filePreview`    | boolean                                 | `true`                          |
-| `scrollback.lines`        | integer `0` – `100000`                  | `10000`                         |
-| `keyboard.optionAsAlt`    | `"none"`, `"left"`, `"right"`, `"both"` | `"none"`                        |
-| `window.alwaysOnTop`      | boolean                                 | `false`                         |
-| `window.blur`             | boolean                                 | `false`                         |
-| `window.transparency`     | number `0` – `1`                        | `0`                             |
-| `window.showTitleBar`     | boolean                                 | `true`                          |
-| `window.showTabBar`       | boolean                                 | `true`                          |
-| `window.cornerRadius`     | integer `0` – `24` (CSS px)             | `0`                             |
-| `window.autoHideTitleBar` | boolean                                 | `false`                         |
-| `theme.path`              | relative or absolute file path          | bundled `omtheme`               |
-| `keybinds.<action>`       | Electron accelerator string             | built-in shortcut per action    |
+| Preference                | Accepted value                          | Default                                        |
+| ------------------------- | --------------------------------------- | ---------------------------------------------- |
+| `version`                 | `1`                                     | required                                       |
+| `confirmClose`            | boolean                                 | `true`                                         |
+| `logLevel`                | `"error"`, `"info"`, or `"debug"`       | `"info"`                                       |
+| `language`                | `"system"`, `"en-US"` or `"pt-BR"`      | `"system"`                                     |
+| `windowsShell`            | non-empty absolute executable path      | Windows PowerShell, then CMD                   |
+| `windowsProfiles`         | saved Windows shell profile collection  | absent                                         |
+| `windowsShellIntegration` | boolean                                 | `true`                                         |
+| `font.family`             | exact installed system font-family name | bundled FiraCode Nerd Font Mono                |
+| `font.size`               | integer `8` – `72` (CSS px)             | `16`                                           |
+| `font.lineHeight`         | number `1.0` – `2.0`                    | `1.0`                                          |
+| `font.ligatures`          | boolean                                 | `true`                                         |
+| `terminal.padding.top`    | integer `0` – `128` (CSS px)            | `6`                                            |
+| `terminal.padding.right`  | integer `0` – `128` (CSS px)            | `12`                                           |
+| `terminal.padding.bottom` | integer `0` – `128` (CSS px)            | `8`                                            |
+| `terminal.padding.left`   | integer `0` – `128` (CSS px)            | `12`                                           |
+| `terminal.filePreview`    | boolean                                 | `true`                                         |
+| `scrollback.lines`        | integer `0` – `100000`                  | `10000`                                        |
+| `keyboard.optionAsAlt`    | `"none"`, `"left"`, `"right"`, `"both"` | `"none"`                                       |
+| `window.alwaysOnTop`      | boolean                                 | `false`                                        |
+| `window.blur`             | boolean                                 | `false`                                        |
+| `window.transparency`     | number `0` – `1`                        | `0`                                            |
+| `window.showTitleBar`     | boolean                                 | `true`                                         |
+| `window.showTabBar`       | boolean                                 | `true`                                         |
+| `window.cornerRadius`     | integer `0` – `24` (CSS px)             | `0`                                            |
+| `window.autoHideTitleBar` | boolean                                 | `false`                                        |
+| `monitor.statusBar`       | boolean                                 | `false`                                        |
+| `monitor.interval`        | integer `1` – `60` (seconds)            | `2`                                            |
+| `monitor.statusItems`     | list of distinct indicator names        | `["host", "cpu", "memory", "disk", "latency"]` |
+| `theme.path`              | relative or absolute file path          | bundled `omtheme`                              |
+| `keybinds.<action>`       | Electron accelerator string             | built-in shortcut per action                   |
 
 ### Notes on specific settings
 
@@ -211,6 +214,8 @@ Every field except `version` is optional and falls back to its default when omit
 - **`scrollback.lines`:** kept in memory per tab (up to a 10 MB per-screen core ceiling). Setting `0` clears and disables scrollback history.
 - **`keyboard.optionAsAlt` (macOS only):** `"none"` keeps standard macOS Option character input (like accented letters or symbols); `"left"`, `"right"`, or `"both"` sends terminal `Alt` sequences instead.
 - **`window.showTitleBar`, `window.showTabBar`, and `window.alwaysOnTop`:** set the initial state for new windows. Use the **View** and **Window** menus to toggle them in your current window.
+
+- **`monitor`:** the System Monitor's status bar below the terminal (`statusBar`), how often it measures while the status bar or the Monitor panel is visible (`interval`), and which indicators the status bar shows, in this order: `host`, `os`, `cpu`, `memory`, `swap`, `disk`, `network`, `uptime`, `latency`, `temperature`, `battery`. An indicator the host does not report is left out. Preferences → Monitor and the status bar's right-click menu edit the same keys. See [the System Monitor](spec.md#system-monitor).
 
 ### Start with hidden bars
 
@@ -320,6 +325,7 @@ Customize application shortcuts under `keybinds` using [Electron accelerator](ht
 | `preferences`               | `Command+,`                 | `Control+Shift+X`         |
 | `toggleFiles`               | `Command+Shift+L`           | `Control+Shift+L`         |
 | `toggleAssistant`           | `Command+Shift+Y`           | `Control+Shift+Y`         |
+| `toggleMonitor`             | `Command+Alt+Shift+M`       | `Control+Alt+Shift+M`     |
 | `roundMore`                 | `Command+Alt+Shift+R`       | `Control+Alt+Shift+R`     |
 | `roundLess`                 | `Command+Alt+Shift+E`       | `Control+Alt+Shift+E`     |
 | `autoHideTitleBar`          | `Command+Alt+Shift+H`       | `Control+Alt+Shift+H`     |

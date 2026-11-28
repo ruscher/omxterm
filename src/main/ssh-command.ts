@@ -94,6 +94,52 @@ export function sftpSubsystemArguments(
   ];
 }
 
+// The System Monitor's two ssh invocations for a session, or undefined when
+// the session has no shared connection to reuse. "check" asks the local
+// master whether it is up (no network traffic); "exec" runs the fixed probe
+// as a new channel of that master. ControlMaster=no keeps the probe from
+// ever becoming a master itself, BatchMode keeps it from prompting, and no
+// forwards, X11, agent or terminal (-T) are requested.
+export function monitorProbeArguments(
+  session: SshCommandSession,
+  options: SshCommandOptions,
+  remoteCommand: string,
+):
+  | { readonly check: readonly string[]; readonly exec: readonly string[] }
+  | undefined {
+  if (!canMultiplex(session, options)) return undefined;
+  const controlPath = `ControlPath=${pathFor(options.platform).join(options.controlDirectory!, "%C")}`;
+  // ssh keeps the first value given for an option, so OMXTerm's come first;
+  // the session's own options still shape the connection tuple (%C).
+  const shared = [
+    "-o",
+    controlPath,
+    "-o",
+    "ControlMaster=no",
+    ...(session.options ?? []).flatMap((value) => ["-o", value]),
+    ...(session.port !== undefined && session.port !== 22
+      ? ["-p", String(session.port)]
+      : []),
+    ...(session.user ? ["-l", session.user] : []),
+  ];
+  const destination = session.host.replace(/^\[(.*)\]$/u, "$1");
+  return {
+    check: [...shared, "-O", "check", destination],
+    exec: [
+      "-o",
+      "BatchMode=yes",
+      "-o",
+      "ConnectTimeout=5",
+      ...shared,
+      "-T",
+      "-x",
+      "-a",
+      destination,
+      remoteCommand,
+    ],
+  };
+}
+
 // Connection sharing is on unless a session turns it off, as AshyTerm always
 // shares: it is what lets the Files panel browse a password session without
 // asking again. Forwards, X11 and jump hosts need a fresh connection: a

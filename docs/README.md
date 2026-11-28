@@ -38,3 +38,5 @@ Developer and architecture docs for contributors and coding agents:
 
 - **[Versioning policy](versioning.md)** and **[Release procedures](release.md)**.
 - **Issue tracker:** [operations](agents/issue-tracker.md), [triage labels](agents/triage-labels.md), and [domain references](agents/domain.md).
+- **[Strategic plan](PLANEJAMENTO-ESTRATEGICO.md)** — audit, maturity scores, risks, priorities and roadmap.
+- **[Evolution workspace](evolution/README.md)** — the Zashterminal comparison, feature matrix, performance measurements and progress log.

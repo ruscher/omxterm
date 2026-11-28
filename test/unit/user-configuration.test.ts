@@ -1,3 +1,4 @@
+import { DEFAULT_MONITOR_SETTINGS } from "../../src/shared/system-monitor";
 import {
   mkdtemp,
   mkdir,
@@ -129,6 +130,7 @@ describe("strict version 1 User Configuration", () => {
       showTabBar: true,
       cornerRadius: 0,
       autoHideTitleBar: false,
+      monitor: DEFAULT_MONITOR_SETTINGS,
       terminalTheme: DEFAULT_TERMINAL_THEME,
       keybinds: {
         ...DEFAULT_TERMINAL_KEYBINDS,

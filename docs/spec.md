@@ -1580,6 +1580,55 @@ a card next to it, when `terminal.filePreview` is on (the default):
   pointer is over it and closes on a key press, click, scroll or when the
   pointer leaves.
 
+## System Monitor
+
+The Monitor panel (**Monitor** in the header toolbar, **☰ → Monitor**,
+**View → Toggle Monitor**, or `toggleMonitor`: `Cmd+Alt+Shift+M` on macOS,
+`Ctrl+Alt+Shift+M` on Linux and Windows) and the optional status bar below
+the terminal show the focused pane's host.
+
+- **What is measured.** Host name, user, operating system, kernel,
+  architecture and uptime; CPU usage (total and per core, from two readings),
+  model and load average; memory (total minus available) and swap; the disk
+  of the focused local pane's folder (its OSC 7 report) or, over SSH, `/`
+  and the remote home; network throughput over every non-loopback
+  interface; the CPU temperature (the processor's hwmon sensor, else the
+  hottest thermal zone); battery; and, in the panel only, the 25 busiest
+  processes. A value the host does not report is shown as unavailable and
+  never estimated. macOS and Windows report no swap, network, temperature or
+  processes locally; Windows reports no load average.
+- **Where it comes from.** A local pane (and any pane that is not SSH) is
+  measured by main from `/proc`, `/sys` and `statfs` on Linux and from
+  Node's portable figures elsewhere. An SSH pane (Saved Session or Quick
+  Connect) is measured on the remote host by a fixed, read-only POSIX
+  script, one line long, containing no session, user or terminal text. Main
+  first asks the session's ControlMaster whether it is up (`ssh -O check`,
+  no network traffic); only then does it run the script as a new channel of
+  that master with `ControlMaster=no`, `BatchMode=yes`, no TTY, no agent or
+  X11 forwarding and a 5-second connect timeout. Without a shared connection
+  (Windows, jump hosts, forwards, X11, sharing turned off) the pane is
+  reported as unmeasurable instead of opening another connection; while the
+  master is down it is reported as waiting. Remote output is untrusted:
+  every field is parsed, bounded to 200 characters with control characters
+  removed, and validated again in preload. Each probe has an 8-second
+  deadline and a 256 KiB output cap. Remote hosts are fully measured on
+  Linux; other systems show what `uname` and `df` report.
+- **When it is measured.** One sampler per window polls only while the
+  status bar or the Monitor panel is visible and the window is not hidden;
+  requests never overlap and each waits for the previous answer plus the
+  configured interval (`monitor.interval`, 1–60 seconds, default 2). Focus
+  changes measure at once. Concurrent and sub-second-old requests for the
+  same host share one reading in main. Pause stops the sampler.
+- **Status bar.** Off by default (`monitor.statusBar`). It lists the
+  configured indicators (`monitor.statusItems`); levels at 70% and 90% are
+  colored and the percentage is always printed. Clicking an indicator opens
+  the Monitor; its context menu toggles indicators or hides the bar, saving
+  `config.json` through the Preferences service.
+- **Boundaries.** A window can only measure this computer or hosts it
+  already holds a session to: requests name a pane by session id and main
+  resolves how that pane was started. Metrics stay in memory, are never
+  logged, and are not sent anywhere else.
+
 ## Command palette
 
 **View → Command Palette…** (`Cmd+Shift+P` on macOS, `Ctrl+Shift+P` on Linux

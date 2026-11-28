@@ -1,5 +1,6 @@
 import { brazilianPortugueseMainMessages } from "./pt-BR-main";
 import { brazilianPortuguesePanelMessages } from "./pt-BR-panels";
+import { brazilianPortugueseMonitorMessages } from "./pt-BR-monitor";
 import type { EnglishMessages } from "./en";
 
 export const brazilianPortugueseMessages: EnglishMessages = {
@@ -435,4 +436,5 @@ export const brazilianPortugueseMessages: EnglishMessages = {
 
   ...brazilianPortuguesePanelMessages,
   ...brazilianPortugueseMainMessages,
+  ...brazilianPortugueseMonitorMessages,
 };

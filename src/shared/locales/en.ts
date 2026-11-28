@@ -1,5 +1,6 @@
 import { englishMainMessages } from "./en-main";
 import { englishPanelMessages } from "./en-panels";
+import { englishMonitorMessages } from "./en-monitor";
 
 // English is the source catalog: every message key is declared here, and other
 // locales are checked against it (see missingTranslations in ../i18n).
@@ -432,6 +433,7 @@ export const englishMessages = {
 
   ...englishPanelMessages,
   ...englishMainMessages,
+  ...englishMonitorMessages,
 } as const;
 
 type Widen<T> = T extends string ? string : { readonly [K in keyof T]: string };

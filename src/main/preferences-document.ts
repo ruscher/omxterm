@@ -41,6 +41,9 @@ export function preferencesValues(
     windowsShell: configuration.windowsShell ?? "",
     windowsShellIntegration: configuration.windowsShellIntegration,
     keybinds: { ...configuration.keybinds },
+    monitorStatusBar: configuration.monitor.statusBar,
+    monitorInterval: configuration.monitor.interval,
+    monitorStatusItems: [...configuration.monitor.statusItems],
     restoreWindows: extras.restoreWindows,
     highlightOutput: extras.highlightOutput,
   };
@@ -101,6 +104,12 @@ export function applyPreferencesPatch(
     "autoHideTitleBar",
   ] as const)
     if (patch[field] !== undefined) set("window", field, patch[field]);
+  if (patch.monitorStatusBar !== undefined)
+    set("monitor", "statusBar", patch.monitorStatusBar);
+  if (patch.monitorInterval !== undefined)
+    set("monitor", "interval", patch.monitorInterval);
+  if (patch.monitorStatusItems !== undefined)
+    set("monitor", "statusItems", [...patch.monitorStatusItems]);
   if (patch.keybinds !== undefined) {
     const keybinds = section(document, "keybinds");
     for (const [action, accelerator] of Object.entries(patch.keybinds)) {
@@ -113,7 +122,14 @@ export function applyPreferencesPatch(
   // null selects the bundled theme; undefined leaves the theme alone.
   if (themePath === null) delete document.theme;
   else if (themePath !== undefined) document.theme = { path: themePath };
-  for (const key of ["font", "terminal", "scrollback", "keyboard", "window"])
+  for (const key of [
+    "font",
+    "terminal",
+    "scrollback",
+    "keyboard",
+    "window",
+    "monitor",
+  ])
     if (
       typeof document[key] === "object" &&
       document[key] !== null &&

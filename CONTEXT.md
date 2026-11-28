@@ -99,6 +99,12 @@ Font Mono is the default, with bundled and OS fallback faces for coverage.
 layout input (`none`), or use `left`, `right` or `both` Option keys as terminal
 Alt.
 
+**System Monitor** — The Monitor panel and optional status bar showing the
+focused pane's host metrics. Local panes are read from the operating system;
+SSH panes run a fixed read-only probe as a new channel of the session's
+existing shared connection, never a new login. It measures only while the
+status bar or panel is visible.
+
 **Snippets Sidebar** — A per-window list loaded from the user's `snippets.json`.
 Activating a snippet sends its body through Protected Paste to the selected tab;
 `execute` controls whether Enter is appended. Its fixed 280 px width is not

@@ -27,6 +27,15 @@ import type { InstalledFontFamilyMetrics } from "./installed-font-family";
 import { isTerminalFontFamily } from "../shared/terminal-font-data";
 import { DEFAULT_TERMINAL_THEME } from "../shared/terminal-theme";
 import {
+  DEFAULT_MONITOR_SETTINGS,
+  isMonitorStatusItems,
+  MAX_MONITOR_INTERVAL,
+  MIN_MONITOR_INTERVAL,
+  MONITOR_STATUS_ITEMS,
+  type MonitorSettings,
+  type MonitorStatusItem,
+} from "../shared/system-monitor";
+import {
   canonicalAccelerator,
   DEFAULT_TERMINAL_KEYBINDS,
   isValidAccelerator,
@@ -84,6 +93,7 @@ export const DEFAULT_USER_CONFIGURATION: UserConfiguration = Object.freeze({
   showTabBar: true,
   cornerRadius: 0,
   autoHideTitleBar: false,
+  monitor: DEFAULT_MONITOR_SETTINGS,
   terminalTheme: DEFAULT_TERMINAL_THEME,
   keybinds: DEFAULT_TERMINAL_KEYBINDS,
 });
@@ -374,6 +384,7 @@ export function validateUserConfiguration(
     "scrollback",
     "keyboard",
     "window",
+    "monitor",
     "theme",
     "keybinds",
   ]);
@@ -588,6 +599,7 @@ export function validateUserConfiguration(
     scrollbackLines,
     optionKeyMode,
     ...windowPreferences(window, configurationPath),
+    monitor: monitorPreferences(root.monitor, configurationPath),
     terminalTheme: DEFAULT_TERMINAL_THEME,
     keybinds: terminalKeybinds,
   });
@@ -627,6 +639,49 @@ function windowPreferences(
     ),
     autoHideTitleBar: read("autoHideTitleBar", false),
   };
+}
+
+// The System Monitor section: every key optional, unknown keys rejected.
+function monitorPreferences(
+  value: unknown,
+  configurationPath: string,
+): MonitorSettings {
+  const monitor = optionalObject(value, configurationPath, "monitor");
+  if (!monitor) return DEFAULT_MONITOR_SETTINGS;
+  rejectUnknownKeys(monitor, configurationPath, "monitor", [
+    "statusBar",
+    "interval",
+    "statusItems",
+  ]);
+  if (
+    monitor.statusItems !== undefined &&
+    !isMonitorStatusItems(monitor.statusItems)
+  )
+    fail(
+      configurationPath,
+      "monitor.statusItems",
+      `must list distinct indicators from: ${MONITOR_STATUS_ITEMS.join(", ")}`,
+    );
+  return Object.freeze({
+    statusBar: optionalBoolean(
+      monitor.statusBar,
+      configurationPath,
+      "monitor.statusBar",
+      DEFAULT_MONITOR_SETTINGS.statusBar,
+    ),
+    interval: integerInRange(
+      monitor.interval,
+      configurationPath,
+      "monitor.interval",
+      MIN_MONITOR_INTERVAL,
+      MAX_MONITOR_INTERVAL,
+      DEFAULT_MONITOR_SETTINGS.interval,
+    ),
+    statusItems: Object.freeze([
+      ...((monitor.statusItems as readonly MonitorStatusItem[] | undefined) ??
+        DEFAULT_MONITOR_SETTINGS.statusItems),
+    ]),
+  });
 }
 
 function validateTerminalKeybinds(

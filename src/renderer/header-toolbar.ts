@@ -5,7 +5,7 @@ import { icon, type IconName } from "./ui/icons";
 
 // Toolbar buttons that reflect a state owned elsewhere in the window.
 export type HeaderToolbarToggle =
-  "sessions" | "commands" | "files" | "assistant" | "broadcast";
+  "sessions" | "commands" | "files" | "assistant" | "monitor" | "broadcast";
 
 export interface HeaderToolbarOptions {
   readonly translator: Translator;
@@ -18,6 +18,7 @@ export interface HeaderToolbarOptions {
   readonly hasCommands: boolean;
   readonly hasFiles?: boolean;
   readonly hasAssistant?: boolean;
+  readonly hasMonitor?: boolean;
 }
 
 export interface HeaderToolbar {
@@ -94,6 +95,9 @@ export function createHeaderToolbar(
             "assistant",
           ),
         ]
+      : []),
+    ...(options.hasMonitor
+      ? [action("monitor", "sidebar.monitor", "toggleMonitor", "monitor")]
       : []),
     action("find", "action.find", "find"),
     separator(document),

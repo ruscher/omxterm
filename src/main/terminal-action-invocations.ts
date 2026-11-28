@@ -58,6 +58,7 @@ export function terminalActionInvocations(
     preferences: actions.openPreferences ?? (() => {}),
     toggleFiles: actions.toggleSelectedFiles ?? (() => {}),
     toggleAssistant: actions.toggleSelectedAssistant ?? (() => {}),
+    toggleMonitor: actions.toggleSelectedMonitor ?? (() => {}),
     roundMore: () => actions.adjustCornerRadius?.(2),
     roundLess: () => actions.adjustCornerRadius?.(-2),
     autoHideTitleBar: () => actions.setAutoHideTitleBar?.(true),
