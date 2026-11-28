@@ -426,11 +426,15 @@ describe("local collector", () => {
         if (file in files) return files[file]!;
         throw new Error("ENOENT");
       },
+      readSmallTextSync: (file) => {
+        if (file in files) return files[file]!;
+        throw new Error("ENOENT");
+      },
       listDirectory: async (directory) =>
         ({
           "/sys/class/power_supply": ["AC", "BAT0"],
           "/sys/class/thermal": ["thermal_zone0", "cooling_device0"],
-          "/proc": ["7", "self", "cpuinfo"],
+          "/proc": ["7", "8", "self", "cpuinfo"],
         })[directory] ?? [],
       statfs: async () => ({ blocks: 100, bfree: 40, bavail: 30, bsize: 1024 }),
       os: fakeOs as never,
@@ -476,6 +480,9 @@ describe("local collector", () => {
     const collect = createLocalCollector({
       platform: "win32",
       readText: async () => {
+        throw new Error("no /proc here");
+      },
+      readSmallTextSync: () => {
         throw new Error("no /proc here");
       },
       listDirectory: async () => [],

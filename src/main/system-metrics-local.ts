@@ -1,4 +1,5 @@
 import os from "node:os";
+import { readFileSync } from "node:fs";
 import { readdir, readFile, statfs } from "node:fs/promises";
 import path from "node:path";
 import type {
@@ -31,6 +32,10 @@ import {
 export interface LocalSystemAccess {
   readonly platform: string;
   readonly readText: (file: string) => Promise<string>;
+  // A small procfs file read at once. The process scan reads hundreds of
+  // them; Electron's promise-based readFile costs about seven times more CPU
+  // than a synchronous read of these tiny files.
+  readonly readSmallTextSync: (file: string) => string;
   readonly listDirectory: (directory: string) => Promise<readonly string[]>;
   readonly statfs: (directory: string) => Promise<{
     readonly blocks: number;
@@ -63,6 +68,7 @@ export function nodeSystemAccess(homeDirectory: string): LocalSystemAccess {
   return {
     platform: process.platform,
     readText: (file) => readFile(file, "utf8"),
+    readSmallTextSync: (file) => readFileSync(file, "utf8"),
     listDirectory: (directory) => readdir(directory),
     statfs: (directory) => statfs(directory),
     os,
@@ -80,6 +86,39 @@ interface LocalCounters {
 }
 
 const MAX_PROCESS_SCAN = 4_096;
+const PROCESS_SCAN_CHUNK = 64;
+
+const yieldToEventLoop = () =>
+  new Promise<void>((resolve) => setImmediate(resolve));
+
+interface ProcessReading {
+  readonly pid: number;
+  readonly name: string;
+  readonly cpuTicks: number;
+  readonly rss: number;
+}
+
+// One /proc/<pid>/stat line: "pid (comm) state ..."; comm may itself
+// contain spaces or ")", so fields are counted after the last ")".
+function processReading(
+  pid: string,
+  text: string,
+  pageSize: number,
+): ProcessReading | undefined {
+  const open = text.indexOf("(");
+  const close = text.lastIndexOf(")");
+  if (open < 0 || close < open) return undefined;
+  const fields = text.slice(close + 2).split(" ");
+  const cpuTicks = Number(fields[11]) + Number(fields[12]);
+  const rssPages = Number(fields[21]);
+  if (!Number.isFinite(cpuTicks)) return undefined;
+  return {
+    pid: Number(pid),
+    name: bounded(text.slice(open + 1, close)),
+    cpuTicks,
+    rss: Number.isFinite(rssPages) ? rssPages * pageSize : 0,
+  };
+}
 
 // Samples this computer. On Linux it reads /proc and /sys like the SSH
 // probe; elsewhere it uses Node's portable figures and leaves out what the
@@ -206,26 +245,21 @@ export function createLocalCollector(access: LocalSystemAccess) {
     const pids = entries
       .filter((entry) => /^\d+$/u.test(entry))
       .slice(0, MAX_PROCESS_SCAN);
-    const readings = await Promise.all(
-      pids.map(async (pid) => {
-        const text = await tryText(`/proc/${pid}/stat`);
-        if (!text) return undefined;
-        // "pid (comm) state ..." — comm may itself contain spaces or ")".
-        const open = text.indexOf("(");
-        const close = text.lastIndexOf(")");
-        if (open < 0 || close < open) return undefined;
-        const fields = text.slice(close + 2).split(" ");
-        const cpuTicks = Number(fields[11]) + Number(fields[12]);
-        const rssPages = Number(fields[21]);
-        if (!Number.isFinite(cpuTicks)) return undefined;
-        return {
-          pid: Number(pid),
-          name: bounded(text.slice(open + 1, close)),
-          cpuTicks,
-          rss: Number.isFinite(rssPages) ? rssPages * pageSize : 0,
-        };
-      }),
-    );
+    const readings: (ProcessReading | undefined)[] = [];
+    for (let index = 0; index < pids.length; index += PROCESS_SCAN_CHUNK) {
+      // Yield between chunks so the main thread never stalls on a scan.
+      if (index > 0) await yieldToEventLoop();
+      for (const pid of pids.slice(index, index + PROCESS_SCAN_CHUNK)) {
+        let text: string;
+        try {
+          text = access.readSmallTextSync(`/proc/${pid}/stat`);
+        } catch {
+          // The process ended between listing and reading.
+          continue;
+        }
+        readings.push(processReading(pid, text, pageSize));
+      }
+    }
     const previous = counters.processes;
     const seconds =
       counters.processesAt === undefined
