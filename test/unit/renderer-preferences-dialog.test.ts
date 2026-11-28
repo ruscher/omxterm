@@ -110,6 +110,7 @@ describe("Preferences dialog", () => {
       "Appearance",
       "Terminal",
       "Window and Tabs",
+      "Monitor",
       "Shortcuts",
       "Advanced",
       "config.json",

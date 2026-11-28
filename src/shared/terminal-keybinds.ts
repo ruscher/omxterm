@@ -48,6 +48,7 @@ export const TERMINAL_ACTION_NAMES = [
   "preferences",
   "toggleFiles",
   "toggleAssistant",
+  "toggleMonitor",
   "roundMore",
   "roundLess",
   "autoHideTitleBar",
@@ -116,6 +117,7 @@ export const DEFAULT_TERMINAL_KEYBINDS: TerminalKeybinds = Object.freeze({
   preferences: "Command+,",
   toggleFiles: "Command+Shift+L",
   toggleAssistant: "Command+Shift+Y",
+  toggleMonitor: "Command+Alt+Shift+M",
   // Every menu item has a shortcut; the rarer ones use Cmd+Option+Shift.
   roundMore: "Command+Alt+Shift+R",
   roundLess: "Command+Alt+Shift+E",
@@ -191,6 +193,7 @@ const SHIFTED_TERMINAL_KEYBINDS: TerminalKeybinds = Object.freeze({
   // AshyTerm's Ctrl+Shift+E is Split Down here.
   toggleFiles: "Control+Shift+L",
   toggleAssistant: "Control+Shift+Y",
+  toggleMonitor: "Control+Alt+Shift+M",
   // Every menu item has a shortcut; the rarer ones use Ctrl+Alt+Shift, which
   // no terminal program reads.
   roundMore: "Control+Alt+Shift+R",

@@ -49,6 +49,7 @@ describe("complete config.json", () => {
       "scrollback",
       "keyboard",
       "window",
+      "monitor",
       "theme",
       "keybinds",
     ]);

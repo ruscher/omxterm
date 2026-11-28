@@ -16,6 +16,7 @@ export const ICONS = {
     "M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z",
   ],
   find: ["M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14z", "M20 20l-4-4"],
+  monitor: ["M3 12h4l3-7 4 14 3-7h4"],
   splitRight: ["M4 5h16v14H4z", "M12 5v14"],
   splitDown: ["M4 5h16v14H4z", "M4 12h16"],
   broadcast: [

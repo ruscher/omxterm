@@ -1,0 +1,307 @@
+/* System Monitor: the status bar under the terminal and the Monitor panel.
+   Everything uses the window's --omx-* tokens, so it follows the theme. */
+
+#status-bar {
+  display: flex;
+  flex: 0 0 auto;
+  gap: var(--omx-space-1);
+  align-items: center;
+  min-height: 24px;
+  padding: 0 var(--omx-space-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+  /* --omx-font is a complete font shorthand; only its size changes here. */
+  font: var(--omx-font);
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--omx-muted);
+  white-space: nowrap;
+  background: color-mix(
+    in srgb,
+    transparent,
+    var(--terminal-chrome-neutral)
+      calc(12% * var(--terminal-background-opacity, 1))
+  );
+  border-top: 1px solid var(--omx-border);
+  app-region: no-drag;
+}
+
+#status-bar[hidden] {
+  display: none;
+}
+
+.status-bar-item {
+  flex: 0 0 auto;
+  padding: 2px var(--omx-space-2);
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--omx-radius);
+}
+
+/* Only the long text indicators give way when the window is narrow; the
+   figures stay whole and the full text is in each tooltip. */
+.status-bar-item[data-item="host"],
+.status-bar-item[data-item="os"] {
+  flex-shrink: 1;
+  min-width: 6ch;
+  max-width: 32ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.status-bar-item:hover {
+  color: var(--omx-foreground);
+  background: color-mix(in srgb, var(--omx-foreground) 8%, transparent);
+}
+
+.status-bar-item:focus-visible {
+  outline: 2px solid var(--omx-focus-ring);
+  outline-offset: -2px;
+}
+
+.status-bar-item + .status-bar-item {
+  border-left: 1px solid var(--omx-border);
+  border-radius: 0;
+}
+
+.status-bar-item[data-level="warn"] {
+  color: var(--omx-warning);
+}
+
+.status-bar-item[data-level="high"] {
+  color: var(--omx-danger);
+}
+
+.monitor-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--omx-space-2);
+  min-height: 0;
+  height: 100%;
+}
+
+.monitor-panel[hidden] {
+  display: none;
+}
+
+.monitor-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--omx-space-1);
+  padding: 0 var(--omx-space-2);
+}
+
+.monitor-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0 var(--omx-space-2) var(--omx-space-3);
+  overflow-y: auto;
+}
+
+.monitor-host {
+  display: flex;
+  gap: var(--omx-space-2);
+  align-items: center;
+  margin: var(--omx-space-1) 0 var(--omx-space-2);
+  font-weight: 600;
+  color: var(--omx-foreground);
+  overflow-wrap: anywhere;
+}
+
+.monitor-badge {
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--omx-accent);
+  border: 1px solid var(--omx-accent);
+  border-radius: var(--omx-radius);
+}
+
+.monitor-paused {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--omx-warning);
+}
+
+.monitor-section {
+  padding: var(--omx-space-2) 0;
+  border-top: 1px solid var(--omx-border);
+}
+
+.monitor-heading {
+  margin: 0 0 var(--omx-space-1);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--omx-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.monitor-row {
+  display: flex;
+  gap: var(--omx-space-2);
+  justify-content: space-between;
+  padding: 2px 0;
+  font-size: 12px;
+}
+
+.monitor-label {
+  min-width: 0;
+  color: var(--omx-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.monitor-value {
+  color: var(--omx-foreground);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.monitor-meter {
+  height: 6px;
+  margin: 2px 0 var(--omx-space-1);
+  overflow: hidden;
+  background: color-mix(in srgb, var(--omx-foreground) 10%, transparent);
+  border-radius: 3px;
+}
+
+.monitor-meter-fill {
+  height: 100%;
+  background: var(--omx-accent);
+  border-radius: inherit;
+  transition: width 300ms ease;
+}
+
+.monitor-meter[data-level="warn"] .monitor-meter-fill {
+  background: var(--omx-warning);
+}
+
+.monitor-meter[data-level="high"] .monitor-meter-fill {
+  background: var(--omx-danger);
+}
+
+.monitor-cores {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(28px, 1fr));
+  gap: 3px;
+}
+
+.monitor-cores .monitor-meter {
+  height: 4px;
+  margin: 0;
+}
+
+.monitor-sparkline {
+  display: block;
+  width: 100%;
+  height: 28px;
+  margin: 2px 0 var(--omx-space-1);
+}
+
+.monitor-sparkline-line {
+  fill: none;
+  stroke: var(--omx-accent);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.monitor-sparkline-area {
+  fill: color-mix(in srgb, var(--omx-accent) 18%, transparent);
+  stroke: none;
+}
+
+.monitor-hint,
+.monitor-empty {
+  margin: var(--omx-space-1) 0;
+  font-size: 12px;
+  color: var(--omx-muted);
+}
+
+.monitor-processes {
+  width: 100%;
+  font-size: 12px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.monitor-processes th {
+  font-weight: 600;
+  color: var(--omx-muted);
+  text-align: left;
+}
+
+.monitor-processes th:nth-child(1) {
+  width: 56px;
+}
+
+.monitor-processes th:nth-child(3),
+.monitor-processes th:nth-child(4) {
+  width: 64px;
+}
+
+.monitor-processes th,
+.monitor-processes td {
+  padding: 1px var(--omx-space-1);
+}
+
+.monitor-processes th:first-child,
+.monitor-processes td:first-child {
+  padding-left: 0;
+}
+
+.monitor-processes th:last-child,
+.monitor-processes td:last-child {
+  padding-right: 0;
+}
+
+.monitor-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.monitor-number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.monitor-processes th:nth-child(n + 3) {
+  text-align: right;
+}
+
+.monitor-sort {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.monitor-processes th[aria-sort="descending"] .monitor-sort {
+  color: var(--omx-foreground);
+  text-decoration: underline;
+}
+
+.monitor-sort:focus-visible {
+  outline: 2px solid var(--omx-focus-ring);
+}
+
+.preferences-monitor-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--omx-space-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .monitor-meter-fill {
+    transition: none;
+  }
+}

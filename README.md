@@ -148,6 +148,16 @@ Omarchy screenshot are arranged by Hyprland.
   and cancel.
 - Open a folder in the terminal or insert quoted paths with one click.
 
+### System Monitor
+
+- **Monitor panel** for the focused terminal's host: system, uptime, CPU
+  (per core, load), memory, swap, disks, network, CPU temperature, battery
+  and the busiest processes, with live graphs.
+- **SSH servers too**, measured through the session's existing connection:
+  no new login, no prompts, nothing installed on the server.
+- Optional **status bar** with the indicators you choose; it measures only
+  while visible.
+
 ### Optional AI assistant
 
 - **Off until you turn it on** in Preferences → Assistant. Providers: Groq,

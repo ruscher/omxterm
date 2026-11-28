@@ -33,6 +33,7 @@ import { createSessionsBridge } from "./sessions-bridge";
 import { createHighlightsBridge } from "./highlights-bridge";
 import { createPreferencesBridge } from "./preferences-bridge";
 import { createFilesBridge } from "./files-bridge";
+import { createMonitorBridge } from "./monitor-bridge";
 import { createAssistantBridge } from "./assistant-bridge";
 import { createAboutBridge } from "./about-bridge";
 import { createCommandsBridge } from "./commands-bridge";
@@ -493,5 +494,6 @@ contextBridge.exposeInMainWorld(
     commands: Object.freeze(createCommandsBridge(ipcRenderer)),
     backup: Object.freeze(createBackupBridge(ipcRenderer)),
     about: Object.freeze(createAboutBridge(ipcRenderer)),
+    monitor: Object.freeze(createMonitorBridge(ipcRenderer)),
   }),
 );

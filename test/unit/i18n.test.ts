@@ -49,6 +49,19 @@ describe("internationalization", () => {
       "prefs.windowsShell.msys2",
       "prefs.windowsShell.cygwin",
       "appMenu.terminal",
+      // System Monitor terms used as they are in Portuguese.
+      "sidebar.monitor",
+      "prefs.monitor",
+      "monitor.badgeLocal",
+      "monitor.badgeRemote",
+      "monitor.hostname",
+      "monitor.kernel",
+      "monitor.cpu",
+      "monitor.swap",
+      "monitor.sortCpu",
+      "monitor.pid",
+      "monitor.item.cpu",
+      "monitor.item.swap",
     ]);
     const texts = (message: unknown): string[] =>
       typeof message === "string"

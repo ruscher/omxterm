@@ -58,6 +58,11 @@ export function completeConfigurationDocument(
       cornerRadius: configuration.cornerRadius,
       autoHideTitleBar: configuration.autoHideTitleBar,
     },
+    monitor: {
+      statusBar: configuration.monitor.statusBar,
+      interval: configuration.monitor.interval,
+      statusItems: [...configuration.monitor.statusItems],
+    },
     ...(themePath === undefined ? {} : { theme: { path: themePath } }),
     keybinds: Object.fromEntries(
       TERMINAL_ACTION_NAMES.map((action) => [

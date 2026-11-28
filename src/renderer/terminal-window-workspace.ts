@@ -38,6 +38,19 @@ import {
   createDirectoryTracker,
   type DirectoryTracker,
 } from "./files/directory-tracker";
+import {
+  mountMonitor,
+  type MonitorSettingsSource,
+} from "./monitor/monitor-mount";
+
+// Sidebar panels whose header toolbar button shows them as pressed.
+const PANEL_TOGGLES = [
+  "sessions",
+  "commands",
+  "files",
+  "assistant",
+  "monitor",
+] as const;
 
 // The optional left sidebar with Saved Sessions and the Command Manager.
 // Opening a session or typing a command is ignored while a Local Image
@@ -57,10 +70,13 @@ export function mountWorkspace(
     readonly terminalArea?: HTMLElement;
     readonly viewImage?: (filePath: string) => void;
     readonly sessionActivity?: SessionActivity | undefined;
+    // config.json's monitor section, following reloads.
+    readonly monitorSettings?: MonitorSettingsSource;
   },
 ): () => void {
   const document = workspace.element.ownerDocument;
   const toaster = createToaster(document);
+  const monitor = mountMonitor(workspace, context, toaster.notify);
   async function runInTerminals(command: string) {
     // A pane running a program (an editor, a pager) would receive the
     // command as typed text, so it is offered unchecked.
@@ -105,10 +121,8 @@ export function mountWorkspace(
     translator: context.translator,
     focusTerminal: context.focusTerminal,
     onChange(panelId) {
-      context.toolbar?.setPressed("sessions", panelId === "sessions");
-      context.toolbar?.setPressed("commands", panelId === "commands");
-      context.toolbar?.setPressed("files", panelId === "files");
-      context.toolbar?.setPressed("assistant", panelId === "assistant");
+      for (const id of PANEL_TOGGLES)
+        context.toolbar?.setPressed(id, panelId === id);
     },
     panels: [
       {
@@ -207,8 +221,10 @@ export function mountWorkspace(
             },
           ]
         : []),
+      ...(monitor ? [monitor.panel] : []),
     ],
   });
+  monitor?.connect(sidebar);
   const removeToggle = workspace.sessions.onToggleSidebar(() => {
     if (!context.isBlocked()) sidebar.toggle("sessions");
   });
@@ -278,6 +294,7 @@ export function mountWorkspace(
     : undefined;
   return () => {
     removeToggle();
+    monitor?.dispose();
     removeBackup?.();
     removeHighlightEditor?.();
     removePreferences?.();
@@ -432,6 +449,7 @@ export function windowServices(
           hasCommands: options.workspace?.commands !== undefined,
           hasFiles: options.workspace?.files !== undefined,
           hasAssistant: options.workspace?.assistant !== undefined,
+          hasMonitor: options.workspace?.monitor !== undefined,
           openTabs: (position) =>
             void (options.windowsShells?.() ?? Promise.resolve([]))
               .catch(() => [])

@@ -99,6 +99,12 @@ OMXTerm runs your system's OpenSSH client (`ssh`, or `ssh.exe` on Windows), so `
 
 When a saved or Quick Connect session fails (for example, `Connection refused`), its tab stays open with the error visible and offers **Reconnect** and **Close**. When ssh itself fails (exit code 255), **Solution** explains the cause and the next step: check the network, the SSH server or the name; switch to a password after a refused sign-in; or, when the computer's identity changed (**REMOTE HOST IDENTIFICATION HAS CHANGED**, for example after it was reinstalled), compare the fingerprint shown with the one on that computer and choose **Remove old key and reconnect**. OMXTerm then removes only the old key from your `~/.ssh/known_hosts` (keeping `known_hosts.old`), and ssh asks you to accept the new key in the terminal. It never accepts a key for you.
 
+## Watching the host with the Monitor
+
+The **Monitor** button in the header toolbar (or `Cmd+Alt+Shift+M` / `Ctrl+Alt+Shift+M`) opens the Monitor panel for the focused terminal's host: operating system, uptime, CPU (total, per core and load average), memory and swap, disks, network throughput, CPU temperature and battery when the host reports them, and the busiest processes (sort by CPU or memory). For an SSH pane it measures the remote server through the connection the session already opened, without a new login; on a pane without a shared connection (jump hosts, port forwards, X11, Windows) it says so instead of connecting again.
+
+Turn on **Preferences → Monitor → Show the status bar** for a one-line summary at the bottom of every window. Click an indicator to open the Monitor; right-click the bar to choose indicators or hide it. **Pause** in the panel stops measuring. Nothing is measured while both the status bar and the panel are hidden, or while the window is minimized.
+
 ## Searching the terminal
 
 Press `Cmd+F` / `Ctrl+Shift+G` (**Edit → Find…**) and type to highlight every match in the focused pane, including its scrollback. Use **Previous** and **Next** to move between matches, and **Close** or the same shortcut to hide the search bar.

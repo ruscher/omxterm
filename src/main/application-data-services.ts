@@ -15,6 +15,7 @@ import { startPreferences } from "./preferences-wiring";
 import { startFileBrowser } from "./file-browser-wiring";
 import { startOutputFiles } from "./output-file-wiring";
 import { startRemoteFiles } from "./remote-files-wiring";
+import { startSystemMonitor } from "./system-monitor-wiring";
 import { startAssistant } from "./assistant-wiring";
 import { createCredentialStore } from "./credential-store";
 import { startAbout } from "./about-wiring";
@@ -70,6 +71,11 @@ export async function startApplicationDataServices(options: {
   });
   const highlightSettings = await startHighlightSettings(shared);
   startRemoteFiles({ ...shared, sessionLaunch, savedSessions });
+  const systemMonitor = startSystemMonitor({
+    ...shared,
+    sessionLaunch,
+    savedSessions,
+  });
   const assistant = await startAssistant({
     ...shared,
     directory: resolveApplicationDataDirectory(
@@ -172,6 +178,7 @@ export async function startApplicationDataServices(options: {
     openPreferences: preferences.open,
     toggleSelectedFiles: () => sendToFocused(fileBrowserIpc.toggle),
     toggleSelectedAssistant: assistant.toggle,
+    toggleSelectedMonitor: systemMonitor.toggle,
     showAbout: about.show,
     adjustCornerRadius(delta: number) {
       const current = configuration.active().configuration.cornerRadius;

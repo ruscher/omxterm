@@ -50,6 +50,7 @@ export interface TerminalApplicationMenuActions {
   readonly openPreferences?: () => void;
   readonly toggleSelectedFiles?: () => void;
   readonly toggleSelectedAssistant?: () => void;
+  readonly toggleSelectedMonitor?: () => void;
   readonly adjustCornerRadius?: (delta: number) => void;
   readonly setAutoHideTitleBar?: (enabled: boolean) => void;
   readonly showAbout?: () => void;
@@ -290,6 +291,15 @@ export function terminalApplicationMenuTemplate(
                 label: t("appMenu.toggleAssistant"),
                 accelerator: keybinds.toggleAssistant,
                 click: actions.toggleSelectedAssistant,
+              },
+            ]
+          : []),
+        ...(actions.toggleSelectedMonitor
+          ? [
+              {
+                label: t("appMenu.toggleMonitor"),
+                accelerator: keybinds.toggleMonitor,
+                click: actions.toggleSelectedMonitor,
               },
             ]
           : []),

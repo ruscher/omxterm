@@ -19,9 +19,11 @@ import {
 import type { LocalTerminalSessionOptions } from "./local-terminal-session";
 import {
   expandHome,
+  monitorProbeArguments,
   sftpSubsystemArguments,
   sshArguments,
   sshDisplayTarget,
+  type SshCommandOptions,
 } from "./ssh-command";
 import { readSshConfigHosts, type SshConfigHost } from "./ssh-config-import";
 import { mainTranslator } from "./main-translator";
@@ -56,6 +58,19 @@ export interface SavedSessionService {
     | {
         readonly executable: string;
         readonly arguments: readonly string[];
+        readonly label: string;
+      }
+    | undefined;
+  // The System Monitor's ssh invocations over the session's shared
+  // connection, or undefined when it has none.
+  monitorProbe(
+    reference: string | SshSessionDefinition,
+    remoteCommand: string,
+  ):
+    | {
+        readonly executable: string;
+        readonly check: readonly string[];
+        readonly exec: readonly string[];
         readonly label: string;
       }
     | undefined;
@@ -131,6 +146,8 @@ export function createSavedSessionService(
 
   const find = (id: string) =>
     document.sessions.find((session) => session.id === id);
+  const resolve = (reference: string | SshSessionDefinition) =>
+    typeof reference === "string" ? find(reference) : reference;
   const markUsed = (id: string) => {
     if (!find(id)) return Promise.resolve();
     return commit((current) => ({
@@ -319,22 +336,14 @@ export function createSavedSessionService(
         },
       };
     },
-    sftpCommand(reference) {
-      const session =
-        typeof reference === "string" ? find(reference) : reference;
-      if (!session || session.kind !== "ssh") return undefined;
-      return {
-        executable: options.sshExecutable(),
-        arguments: sftpSubsystemArguments(session, {
-          platform: options.platform,
-          homeDirectory: options.homeDirectory,
-          ...(options.controlDirectory
-            ? { controlDirectory: options.controlDirectory }
-            : {}),
-        }),
-        label: sshDisplayTarget(session),
-      };
-    },
+    sftpCommand: (reference) =>
+      sshTool(options, resolve(reference), (session, ssh) => ({
+        arguments: sftpSubsystemArguments(session, ssh),
+      })),
+    monitorProbe: (reference, remoteCommand) =>
+      sshTool(options, resolve(reference), (session, ssh) =>
+        monitorProbeArguments(session, ssh, remoteCommand),
+      ),
     prepareRestore(bytes) {
       const next = store.decode(bytes);
       return () => commit(() => ({ next, result: undefined }));
@@ -438,4 +447,34 @@ function withLineEnding(text: string): string {
   return /[\r\n]$/u.test(text)
     ? text.replace(/\r?\n/gu, "\r")
     : `${text.replace(/\r?\n/gu, "\r")}\r`;
+}
+
+// A tool's ssh invocation for an SSH session (Files, System Monitor): the
+// session's own connection settings, labeled user@host:port. Local or
+// missing sessions, and tools that decline (undefined), have none.
+function sshTool<Arguments extends object>(
+  options: SavedSessionServiceOptions,
+  session: SessionDefinition | undefined,
+  build: (
+    session: SshSessionDefinition,
+    ssh: SshCommandOptions,
+  ) => Arguments | undefined,
+):
+  | (Arguments & { readonly executable: string; readonly label: string })
+  | undefined {
+  if (!session || session.kind !== "ssh") return undefined;
+  const built = build(session, {
+    platform: options.platform,
+    homeDirectory: options.homeDirectory,
+    ...(options.controlDirectory
+      ? { controlDirectory: options.controlDirectory }
+      : {}),
+  });
+  return built
+    ? {
+        ...built,
+        executable: options.sshExecutable(),
+        label: sshDisplayTarget(session),
+      }
+    : undefined;
 }

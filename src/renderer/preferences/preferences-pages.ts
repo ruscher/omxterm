@@ -57,21 +57,21 @@ export function commitOnEnter(input: HTMLInputElement): void {
   });
 }
 
-function page(context: PreferencesContext, ...children: HTMLElement[]) {
+export function page(context: PreferencesContext, ...children: HTMLElement[]) {
   const element = context.document.createElement("div");
   element.className = "omx-form preferences-page";
   element.append(...children);
   return element;
 }
 
-function heading(context: PreferencesContext, key: MessageKey) {
+export function heading(context: PreferencesContext, key: MessageKey) {
   const element = context.document.createElement("h3");
   element.className = "preferences-heading";
   element.textContent = context.t(key);
   return element;
 }
 
-function toggle(
+export function toggle(
   context: PreferencesContext,
   key: BooleanKey,
   label: MessageKey,
@@ -90,7 +90,7 @@ function toggle(
   return control.element;
 }
 
-function numberField(
+export function numberField(
   context: PreferencesContext,
   label: MessageKey,
   read: (values: PreferencesValues) => number,
@@ -479,7 +479,10 @@ export function shortcutsPage(context: PreferencesContext): HTMLElement {
   return page(context, hint, list);
 }
 
-function hint(context: PreferencesContext, key: MessageKey): HTMLElement {
+export function hint(
+  context: PreferencesContext,
+  key: MessageKey,
+): HTMLElement {
   const element = context.document.createElement("p");
   element.className = "omx-field-hint";
   element.textContent = context.t(key);

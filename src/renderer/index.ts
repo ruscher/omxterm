@@ -1,6 +1,7 @@
 import "./terminal-window.css";
 import "./window-chrome.css";
 import "./workspace.css";
+import "./monitor/monitor.css";
 import { createElectronTerminalAdapter } from "./electron-terminal-adapter";
 import { mountTerminalWindowPage } from "./terminal-window-host";
 import { renderUserFileErrorBanner } from "./user-file-error-banner";
@@ -25,6 +26,9 @@ const workspaceElement =
   document.querySelector<HTMLElement>("#workspace-sidebar");
 if (!workspaceElement)
   throw new Error("Workspace Sidebar container is missing");
+// Optional: an older page without the status bar still mounts.
+const statusBarElement =
+  document.querySelector<HTMLElement>("#status-bar") ?? undefined;
 const surfaceFailure = document.querySelector<HTMLElement>(
   "#terminal-surface-failure",
 );
@@ -126,6 +130,8 @@ void Promise.all([
         files: window.omxterm.files,
         assistant: window.omxterm.assistant,
         about: window.omxterm.about,
+        monitor: window.omxterm.monitor,
+        ...(statusBarElement ? { statusBar: statusBarElement } : {}),
         saveOutput: {
           onRequest: window.omxterm.terminal.onSaveOutputRequest,
           save: window.omxterm.terminal.saveOutput,

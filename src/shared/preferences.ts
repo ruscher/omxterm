@@ -18,6 +18,11 @@ import {
 import { INTERFACE_LANGUAGES, type InterfaceLanguage } from "./i18n";
 import { TERMINAL_THEME_COLOR_KEYS } from "./terminal-theme";
 import {
+  isMonitorInterval,
+  isMonitorStatusItems,
+  type MonitorStatusItem,
+} from "./system-monitor";
+import {
   isWindowsShellSuggestions,
   type WindowsShellSuggestion,
 } from "./windows-shells";
@@ -89,6 +94,10 @@ export interface PreferencesValues {
   readonly windowsShell: string;
   readonly windowsShellIntegration: boolean;
   readonly keybinds: Readonly<Record<TerminalActionName, string>>;
+  // The System Monitor's status bar, refresh interval and indicators.
+  readonly monitorStatusBar: boolean;
+  readonly monitorInterval: number;
+  readonly monitorStatusItems: readonly MonitorStatusItem[];
   readonly restoreWindows: boolean;
   readonly highlightOutput: boolean;
 }
@@ -166,7 +175,13 @@ const oneOf =
     typeof value === "string" && values.includes(value);
 
 const SCALAR_CHECKS: Readonly<
-  Record<Exclude<keyof PreferencesValues, "padding" | "keybinds">, Check>
+  Record<
+    Exclude<
+      keyof PreferencesValues,
+      "padding" | "keybinds" | "monitorStatusItems"
+    >,
+    Check
+  >
 > = {
   scheme: isSchemeId,
   fontFamily: text,
@@ -189,6 +204,8 @@ const SCALAR_CHECKS: Readonly<
   windowsShell: (value) =>
     typeof value === "string" && value.length <= 4_096 && !value.includes("\0"),
   windowsShellIntegration: isBoolean,
+  monitorStatusBar: isBoolean,
+  monitorInterval: isMonitorInterval,
   restoreWindows: isBoolean,
   highlightOutput: isBoolean,
 };
@@ -231,6 +248,8 @@ export function isPreferencesPatch(value: unknown): value is PreferencesPatch {
   return keys.every((key) => {
     if (key === "padding") return isPadding(value.padding, false);
     if (key === "keybinds") return isKeybindMap(value.keybinds, false);
+    if (key === "monitorStatusItems")
+      return isMonitorStatusItems(value.monitorStatusItems);
     const check = SCALAR_CHECKS[key as keyof typeof SCALAR_CHECKS];
     return check !== undefined && check(value[key]);
   });
@@ -242,8 +261,9 @@ export function isPreferencesValues(
   if (!isRecord(value)) return false;
   const scalars = Object.keys(SCALAR_CHECKS) as (keyof typeof SCALAR_CHECKS)[];
   return (
-    Object.keys(value).length === scalars.length + 2 &&
+    Object.keys(value).length === scalars.length + 3 &&
     scalars.every((key) => SCALAR_CHECKS[key](value[key])) &&
+    isMonitorStatusItems(value.monitorStatusItems) &&
     isPadding(value.padding, true) &&
     isKeybindMap(value.keybinds, true)
   );

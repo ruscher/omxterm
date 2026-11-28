@@ -11,6 +11,7 @@ import type {
 import { openModal } from "../ui/modal";
 import { assistantPage } from "./assistant-page";
 import { configFilePage } from "./config-file-page";
+import { monitorPage } from "./monitor-page";
 import {
   advancedPage,
   appearancePage,
@@ -26,6 +27,7 @@ const PAGES: ReadonlyArray<
   ["prefs.appearance", appearancePage],
   ["prefs.terminal", terminalPage],
   ["prefs.windowAndTabs", windowPage],
+  ["prefs.monitor", monitorPage],
   ["prefs.shortcuts", shortcutsPage],
   ["prefs.advanced", advancedPage],
 ];

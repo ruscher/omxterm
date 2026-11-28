@@ -97,6 +97,15 @@ export function terminalMainMenuTemplate(
           },
         ]
       : []),
+    ...(actions.toggleSelectedMonitor
+      ? [
+          {
+            label: t("sidebar.monitor"),
+            accelerator: keybinds.toggleMonitor,
+            click: actions.toggleSelectedMonitor,
+          },
+        ]
+      : []),
     {
       label: t("menu.snippets"),
       accelerator: keybinds.toggleSnippets,

@@ -3,6 +3,9 @@ import type { MessageKey, Translator } from "../shared/i18n";
 export interface WorkspacePanel {
   readonly element: HTMLElement;
   activate(): void;
+  // The panel was hidden (another panel shown, or the sidebar closed);
+  // panels that poll stop here.
+  deactivate?(): void;
   dispose(): void;
 }
 
@@ -15,6 +18,8 @@ export interface WorkspacePanelDefinition {
 export interface WorkspaceSidebar {
   // Shows the given panel; toggling the visible panel hides the sidebar.
   toggle(panelId: string): void;
+  // Shows the given panel, leaving it open when it already is.
+  show(panelId: string): void;
   isOpen(): boolean;
   dispose(): void;
 }
@@ -97,6 +102,8 @@ export function createWorkspaceSidebar(
       created.set(id, panel);
       body.append(panel.element);
     }
+    if (current !== undefined && current !== id && !root.hidden)
+      created.get(current)?.deactivate?.();
     current = id;
     for (const [panelId, item] of created) item.element.hidden = panelId !== id;
     for (const [panelId, button] of tabs)
@@ -104,10 +111,14 @@ export function createWorkspaceSidebar(
     root.setAttribute("aria-label", t(definition.label));
     root.hidden = false;
     document.body.classList.add("workspace-sidebar-open");
+    // With many panels the switcher scrolls; once laid out, keep the chosen
+    // tab in view.
+    tabs.get(id)?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
     options.onChange?.(id);
     panel.activate();
   };
   const hide = () => {
+    if (current !== undefined) created.get(current)?.deactivate?.();
     root.hidden = true;
     document.body.classList.remove("workspace-sidebar-open");
     options.onChange?.(undefined);
@@ -125,6 +136,7 @@ export function createWorkspaceSidebar(
       if (!root.hidden && current === panelId) hide();
       else show(panelId);
     },
+    show,
     isOpen: () => !root.hidden,
     dispose() {
       for (const panel of created.values()) panel.dispose();

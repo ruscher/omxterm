@@ -1,4 +1,5 @@
 import type { WindowsShellChoice } from "./windows-shells";
+import type { MonitorRequest, MonitorResult } from "./system-monitor";
 import type { ShellDialect } from "./shell-dialect";
 import type { AboutInfo, AboutLink } from "./about";
 import type { FilePeek } from "./file-peek";
@@ -288,6 +289,12 @@ export interface TerminalBridge {
   ): () => void;
 }
 
+// The System Monitor: host metrics for a pane, measured by main.
+export interface MonitorBridge {
+  sample(request: MonitorRequest): Promise<MonitorResult>;
+  onToggle(listener: () => void): () => void;
+}
+
 // Settings backup: the renderer supplies passphrases; main chooses the
 // files and never returns their paths or contents.
 export interface BackupBridge {
@@ -316,6 +323,7 @@ declare global {
       readonly commands: CommandsBridge;
       readonly backup: BackupBridge;
       readonly about: AboutBridge;
+      readonly monitor: MonitorBridge;
     };
   }
 }

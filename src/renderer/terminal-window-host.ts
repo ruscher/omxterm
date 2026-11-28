@@ -1,4 +1,5 @@
 import type { WindowsShellChoice } from "../shared/windows-shells";
+import { createMonitorSettingsChannel } from "./monitor/monitor-mount";
 import type { ShellDialect } from "../shared/shell-dialect";
 import { fileDropHandlers } from "./dropped-file-insertion";
 import {
@@ -59,6 +60,7 @@ import type {
   PreferencesBridge,
   FilesBridge,
   AboutBridge,
+  MonitorBridge,
   AssistantBridge,
 } from "../shared/terminal-bridge";
 import {
@@ -157,6 +159,9 @@ export interface TerminalWindowPageOptions {
     readonly files?: FilesBridge;
     readonly assistant?: AssistantBridge;
     readonly about?: AboutBridge;
+    readonly monitor?: MonitorBridge;
+    // The status bar's container below the terminal.
+    readonly statusBar?: HTMLElement;
     readonly saveOutput?: {
       readonly onRequest: (listener: () => void) => () => void;
       readonly save: (text: string) => Promise<string | null>;
@@ -212,6 +217,11 @@ export function mountTerminalWindowPage(
     : undefined;
 
   // Theme tint, then the window frame (corner radius, auto-hiding bar).
+  // The System Monitor follows configuration reloads too.
+  const monitorSettings = createMonitorSettingsChannel(
+    options.configuration?.monitor,
+  );
+
   const applyPageTheme = (configuration: TerminalRendererConfiguration) =>
     paintPage(page.document, elements.tabsContainer, configuration);
 
@@ -356,6 +366,7 @@ export function mountTerminalWindowPage(
           `${configuration.nativeTitleInset}px`,
         );
       applyPageTheme(configuration);
+      monitorSettings.publish(configuration.monitor);
       const nextSurfaceConfiguration = surfaceConfiguration(configuration);
       if (configuration.fontFamily !== activeFontFamily) {
         activeFontFamily = configuration.fontFamily;
@@ -427,6 +438,7 @@ export function mountTerminalWindowPage(
         terminalArea: elements.tabsContainer,
         viewImage: (path) =>
           void localImagePreview?.open({ source: "native-path", path }),
+        monitorSettings,
       });
   });
 

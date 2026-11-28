@@ -1,4 +1,8 @@
 import { interfaceLocale, useInterfaceLanguage } from "./main-translator";
+import {
+  DEFAULT_MONITOR_SETTINGS,
+  type MonitorSettings,
+} from "../shared/system-monitor";
 import type { TerminalRendererConfiguration } from "../shared/user-configuration";
 import type { TerminalIpcRouter } from "./terminal-ipc-controller";
 import type { LoadedUserConfiguration } from "./user-configuration";
@@ -49,6 +53,16 @@ export function applyActiveUserConfiguration<
   options.rebuildMenu();
 }
 
+// Default monitor settings are left out of the renderer configuration, so
+// windows (and their tests) only see the section once the user changes it.
+function isDefaultMonitorSettings(settings: MonitorSettings): boolean {
+  return (
+    settings.statusBar === DEFAULT_MONITOR_SETTINGS.statusBar &&
+    settings.interval === DEFAULT_MONITOR_SETTINGS.interval &&
+    settings.statusItems.join() === DEFAULT_MONITOR_SETTINGS.statusItems.join()
+  );
+}
+
 export function terminalRendererConfiguration(
   active: ActiveUserConfiguration,
   nativeTitleInset: 0 | 30,
@@ -72,6 +86,9 @@ export function terminalRendererConfiguration(
       : {}),
     ...(configuration.autoHideTitleBar ? { autoHideTitleBar: true } : {}),
     ...(configuration.filePreview ? {} : { filePreview: false as const }),
+    ...(isDefaultMonitorSettings(configuration.monitor)
+      ? {}
+      : { monitor: configuration.monitor }),
     transparency: configuration.transparency,
     terminalTheme: active.configuration.terminalTheme,
     userFileErrors: active.userFileErrors,
